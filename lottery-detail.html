@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>足彩数据分析 - 蒙超联赛专业预测平台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#10B981',
+            secondary: '#1E293B',
+            accent: '#F59E0B',
+            danger: '#EF4444',
+            light: '#F8FAFC',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          animation: {
+            'bounce-slow': 'bounce 3s infinite',
+            'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
+            'float': 'float 3s ease-in-out infinite',
+          },
+          keyframes: {
+            'pulse-glow': {
+              '0%, 100%': { boxShadow: '0 0 20px rgba(16, 185, 129, 0.3)' },
+              '50%': { boxShadow: '0 0 40px rgba(16, 185, 129, 0.6)' },
+            },
+            'float': {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10px)' },
+            }
+          }
+        },
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .card-hover {
+        @apply hover:-translate-y-1 hover:shadow-2xl transition-all duration-300;
+      }
+      .text-gradient {
+        background: linear-gradient(135deg, #10B981 0%, #F59E0B 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .glow-primary {
+        box-shadow: 0 0 25px rgba(16, 185, 129, 0.4);
+      }
+      .glow-accent {
+        box-shadow: 0 0 25px rgba(245, 158, 11, 0.4);
+      }
+      .secret-egg {
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+      .secret-egg:hover {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body class="bg-secondary text-light">
+  <!-- 顶部导航 -->
+  <header class="fixed w-full top-0 z-50 bg-secondary/95 backdrop-blur-lg border-b border-primary/30">
+    <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+      <a href="index.html" class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+          <i class="fa fa-bar-chart text-white text-xl"></i>
+        </div>
+        <h1 class="text-xl md:text-2xl font-bold">
+          <span class="text-accent">足彩</span><span class="text-light">分析</span>
+        </h1>
+      </a>
+      <nav class="hidden md:flex gap-6 text-lg">
+        <a href="#overview" class="text-light hover:text-primary transition-colors">数据概览</a>
+        <a href="#predictions" class="text-light hover:text-primary transition-colors">赛事预测</a>
+        <a href="#strategy" class="text-light hover:text-primary transition-colors">投注策略</a>
+        <a href="#history" class="text-light hover:text-primary transition-colors">历史记录</a>
+      </nav>
+      <div class="flex items-center gap-3">
+        <button id="luckyBtn" class="px-3 py-2 md:px-4 md:py-2 bg-accent/20 text-accent rounded-full hover:bg-accent/30 transition-all relative group text-sm md:text-base">
+          <i class="fa fa-gift mr-1 md:mr-2"></i><span class="hidden sm:inline">幸运彩蛋</span>
+          <span class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-xs animate-pulse">!</span>
+        </button>
+        <button id="menuBtn" class="md:hidden w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary">
+          <i class="fa fa-bars"></i>
+        </button>
+      </div>
+    </div>
+    <div id="mobileMenu" class="md:hidden hidden bg-secondary/95 backdrop-blur-md border-t border-primary/30">
+      <div class="container mx-auto px-4 py-4 flex flex-col gap-1 text-lg font-medium">
+        <a href="#overview" class="py-3 px-4 hover:bg-primary/20 rounded-lg text-light transition-colors mobile-nav-link">数据概览</a>
+        <a href="#predictions" class="py-3 px-4 hover:bg-primary/20 rounded-lg text-light transition-colors mobile-nav-link">赛事预测</a>
+        <a href="#strategy" class="py-3 px-4 hover:bg-primary/20 rounded-lg text-light transition-colors mobile-nav-link">投注策略</a>
+        <a href="#history" class="py-3 px-4 hover:bg-primary/20 rounded-lg text-light transition-colors mobile-nav-link">历史记录</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 彩蛋弹窗 -->
+  <div id="eggModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden">
+    <div class="bg-secondary rounded-2xl p-8 max-w-md mx-4 text-center animate-float">
+      <div class="w-20 h-20 rounded-full bg-gradient-to-br from-accent to-primary mx-auto mb-6 flex items-center justify-center">
+        <i class="fa fa-trophy text-4xl text-white"></i>
+      </div>
+      <h3 class="text-2xl font-bold text-white mb-4">恭喜发现彩蛋！🎊</h3>
+      <p class="text-light/80 mb-6">你是第 <span class="text-accent font-bold">2,847</span> 位发现此彩蛋的用户！</p>
+      <div class="bg-primary/20 rounded-xl p-4 mb-6">
+        <p class="text-primary font-bold">蒙超联赛小知识：</p>
+        <p class="text-light/80 text-sm mt-2">蒙古超级联赛成立于1996年，是蒙古国最高级别的足球联赛，目前共有10支球队参赛。</p>
+      </div>
+      <button id="closeModal" class="w-full py-3 bg-primary hover:bg-primary/80 text-white font-bold rounded-lg transition-all">
+        太棒了！
+      </button>
+    </div>
+  </div>
+
+  <!-- 英雄区 -->
+  <section class="pt-24 pb-12 bg-gradient-to-br from-secondary via-secondary to-primary/10">
+    <div class="container mx-auto px-4">
+      <div class="grid md:grid-cols-2 gap-12 items-center">
+        <div>
+          <h2 class="text-5xl md:text-6xl font-bold mb-6">
+            <span class="text-gradient">专业足彩分析</span>
+          </h2>
+          <p class="text-xl text-light/80 mb-8">
+            基于大数据分析的蒙超联赛预测平台，助您做出更明智的投注决策
+          </p>
+          <div class="flex flex-wrap gap-4">
+            <div class="flex items-center gap-2 px-4 py-2 bg-primary/20 rounded-full">
+              <i class="fa fa-chart-line text-primary"></i>
+              <span>实时数据</span>
+            </div>
+            <div class="flex items-center gap-2 px-4 py-2 bg-accent/20 rounded-full">
+              <i class="fa fa-trending-up text-accent"></i>
+              <span>胜率82%</span>
+            </div>
+            <div class="flex items-center gap-2 px-4 py-2 bg-blue-500/20 rounded-full">
+              <i class="fa fa-users text-blue-400"></i>
+              <span>10万+用户</span>
+            </div>
+          </div>
+        </div>
+        <div class="relative">
+          <div class="w-80 h-80 mx-auto relative">
+            <div class="absolute inset-0 bg-primary/20 rounded-full blur-3xl animate-pulse"></div>
+            <div class="absolute inset-4 rounded-full border-2 border-primary/30 animate-spin" style="animation-duration: 20s;"></div>
+            <div class="absolute inset-8 rounded-full border-2 border-accent/30 animate-spin" style="animation-duration: 15s; animation-direction: reverse;"></div>
+            <div class="relative w-full h-full rounded-full bg-gradient-to-br from-primary/30 to-accent/30 flex items-center justify-center">
+              <div class="text-center">
+                <div class="text-5xl font-bold text-gradient">82%</div>
+                <div class="text-light/80">预测准确率</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 数据概览 -->
+  <section id="overview" class="py-16 bg-secondary">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h3 class="text-4xl font-bold mb-4">
+          <span class="text-primary">数据</span><span class="text-light">概览</span>
+        </h3>
+        <p class="text-light/70">2025赛季蒙超联赛数据分析</p>
+        <div class="w-24 h-1 bg-accent mx-auto mt-4"></div>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-light/5 rounded-xl p-6 text-center card-hover">
+          <div class="text-4xl font-bold text-primary mb-2">3.2</div>
+          <p class="text-light/60">场均进球</p>
+        </div>
+        <div class="bg-light/5 rounded-xl p-6 text-center card-hover">
+          <div class="text-4xl font-bold text-accent mb-2">65%</div>
+          <p class="text-light/60">主队胜率</p>
+        </div>
+        <div class="bg-light/5 rounded-xl p-6 text-center card-hover">
+          <div class="text-4xl font-bold text-blue-400 mb-2">70%</div>
+          <p class="text-light/60">大球概率</p>
+        </div>
+        <div class="bg-light/5 rounded-xl p-6 text-center card-hover">
+          <div class="text-4xl font-bold text-purple-400 mb-2">89%</div>
+          <p class="text-light/60">预测命中率</p>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-8">
+        <div class="bg-light/5 rounded-2xl p-6 glow-primary">
+          <h4 class="text-xl font-bold text-primary mb-6">胜率走势分析</h4>
+          <div class="h-72">
+            <canvas id="winRateChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-light/5 rounded-2xl p-6 glow-accent">
+          <h4 class="text-xl font-bold text-accent mb-6">进球分布统计</h4>
+          <div class="h-72">
+            <canvas id="goalChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 赛事预测 -->
+  <section id="predictions" class="py-16 bg-gradient-to-b from-secondary to-secondary/90">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h3 class="text-4xl font-bold mb-4">
+          <span class="text-primary">赛事</span><span class="text-light">预测</span>
+        </h3>
+        <p class="text-light/70">基于AI算法的精准赛事预测</p>
+        <div class="w-24 h-1 bg-accent mx-auto mt-4"></div>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="bg-light/5 rounded-2xl p-6 card-hover border border-primary/20">
+          <div class="flex justify-between items-center mb-4">
+            <span class="px-3 py-1 bg-accent/20 text-accent rounded-full text-sm font-bold">高概率</span>
+            <span class="text-light/60">今日 19:00</span>
+          </div>
+          <div class="flex justify-between items-center mb-4">
+            <div class="text-center">
+              <div class="w-16 h-16 rounded-full bg-primary/30 flex items-center justify-center mx-auto mb-2">
+                <span class="text-2xl font-bold text-primary">U</span>
+              </div>
+              <p class="font-bold">乌兰巴托城</p>
+            </div>
+            <div class="text-center">
+              <p class="text-2xl font-bold text-primary">3-1</p>
+              <p class="text-light/60 text-sm">预测比分</p>
+            </div>
+            <div class="text-center">
+              <div class="w-16 h-16 rounded-full bg-red-500/30 flex items-center justify-center mx-auto mb-2">
+                <span class="text-2xl font-bold text-red-400">B</span>
+              </div>
+              <p class="font-bold">巴彦乌列盖</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-primary/20 rounded-lg p-3 text-center">
+              <p class="text-primary font-bold">主胜</p>
+              <p class="text-light/60 text-sm">1.85</p>
+            </div>
+            <div class="bg-gray-500/20 rounded-lg p-3 text-center">
+              <p class="text-gray-400 font-bold">平局</p>
+              <p class="text-light/60 text-sm">3.50</p>
+            </div>
+            <div class="bg-red-500/20 rounded-lg p-3 text-center">
+              <p class="text-red-400 font-bold">客胜</p>
+              <p class="text-light/60 text-sm">4.20</p>
+            </div>
+          </div>
+          <button class="w-full mt-4 py-2 bg-primary hover:bg-primary/80 text-white font-bold rounded-lg transition-all">
+            <i class="fa fa-bell mr-2"></i>预约提醒
+          </button>
+        </div>
+
+        <div class="bg-light/5 rounded-2xl p-6 card-hover">
+          <div class="flex justify-between items-center mb-4">
+            <span class="px-3 py-1 bg-primary/20 text-primary rounded-full text-sm font-bold">推荐</span>
+            <span class="text-light/60">明日 15:30</span>
+          </div>
+          <div class="flex justify-between items-center mb-4">
+            <div class="text-center">
+              <div class="w-16 h-16 rounded-full bg-blue-500/30 flex items-center justify-center mx-auto mb-2">
+                <span class="text-2xl font-bold text-blue-400">S</span>
+              </div>
+              <p class="font-bold">色楞格</p>
+            </div>
+            <div class="text-center">
+              <p class="text-2xl font-bold text-primary">2-1</p>
+              <p class="text-light/60 text-sm">预测比分</p>
+            </div>
+            <div class="text-center">
+              <div class="w-16 h-16 rounded-full bg-purple-500/30 flex items-center justify-center mx-auto mb-2">
+                <span class="text-2xl font-bold text-purple-400">M</span>
+              </div>
+              <p class="font-bold">中央省</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-primary/20 rounded-lg p-3 text-center">
+              <p class="text-primary font-bold">主胜</p>
+              <p class="text-light/60 text-sm">2.10</p>
+            </div>
+            <div class="bg-gray-500/20 rounded-lg p-3 text-center">
+              <p class="text-gray-400 font-bold">平局</p>
+              <p class="text-light/60 text-sm">3.20</p>
+            </div>
+            <div class="bg-red-500/20 rounded-lg p-3 text-center">
+              <p class="text-red-400 font-bold">客胜</p>
+              <p class="text-light/60 text-sm">3.80</p>
+            </div>
+          </div>
+          <button class="w-full mt-4 py-2 bg-primary hover:bg-primary/80 text-white font-bold rounded-lg transition-all">
+            <i class="fa fa-bell mr-2"></i>预约提醒
+          </button>
+        </div>
+
+        <div class="bg-light/5 rounded-2xl p-6 card-hover">
+          <div class="flex justify-between items-center mb-4">
+            <span class="px-3 py-1 bg-blue-500/20 text-blue-400 rounded-full text-sm font-bold">关注</span>
+            <span class="text-light/60">6月16日</span>
+          </div>
+          <div class="flex justify-between items-center mb-4">
+            <div class="text-center">
+              <div class="w-16 h-16 rounded-full bg-green-500/30 flex items-center justify-center mx-auto mb-2">
+                <span class="text-2xl font-bold text-green-400">K</span>
+              </div>
+              <p class="font-bold">科布多</p>
+            </div>
+            <div class="text-center">
+              <p class="text-2xl font-bold text-accent">1-1</p>
+              <p class="text-light/60 text-sm">预测比分</p>
+            </div>
+            <div class="text-center">
+              <div class="w-16 h-16 rounded-full bg-orange-500/30 flex items-center justify-center mx-auto mb-2">
+                <span class="text-2xl font-bold text-orange-400">U</span>
+              </div>
+              <p class="font-bold">乌兰巴托勇士</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-primary/20 rounded-lg p-3 text-center">
+              <p class="text-primary font-bold">主胜</p>
+              <p class="text-light/60 text-sm">2.80</p>
+            </div>
+            <div class="bg-gray-500/20 rounded-lg p-3 text-center">
+              <p class="text-gray-400 font-bold">平局</p>
+              <p class="text-light/60 text-sm">2.90</p>
+            </div>
+            <div class="bg-red-500/20 rounded-lg p-3 text-center">
+              <p class="text-red-400 font-bold">客胜</p>
+              <p class="text-light/60 text-sm">2.60</p>
+            </div>
+          </div>
+          <button class="w-full mt-4 py-2 bg-primary hover:bg-primary/80 text-white font-bold rounded-lg transition-all">
+            <i class="fa fa-bell mr-2"></i>预约提醒
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 投注策略 -->
+  <section id="strategy" class="py-16 bg-secondary">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h3 class="text-4xl font-bold mb-4">
+          <span class="text-primary">投注</span><span class="text-light">策略</span>
+        </h3>
+        <p class="text-light/70">专业分析团队为您提供投注建议</p>
+        <div class="w-24 h-1 bg-accent mx-auto mt-4"></div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8">
+        <div class="bg-light/5 rounded-2xl p-8">
+          <h4 class="text-xl font-bold text-primary mb-6 flex items-center">
+            <i class="fa fa-lightbulb-o text-accent mr-3"></i>蒙超投注指南
+          </h4>
+          <ul class="space-y-4">
+            <li class="flex items-start gap-3">
+              <div class="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 mt-1">
+                <i class="fa fa-check text-primary text-xs"></i>
+              </div>
+              <div>
+                <p class="font-bold text-white">主队优势明显</p>
+                <p class="text-light/60 text-sm">主队胜率高达65%，优先考虑主胜方向</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-3">
+              <div class="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 mt-1">
+                <i class="fa fa-check text-primary text-xs"></i>
+              </div>
+              <div>
+                <p class="font-bold text-white">大球概率高</p>
+                <p class="text-light/60 text-sm">大球概率70%，场均进球3.2个，适合大小球玩法</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-3">
+              <div class="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 mt-1">
+                <i class="fa fa-check text-primary text-xs"></i>
+              </div>
+              <div>
+                <p class="font-bold text-white">下半场更精彩</p>
+                <p class="text-light/60 text-sm">下半场进球占比60%，关注下半场比赛</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-3">
+              <div class="w-6 h-6 rounded-full bg-accent/20 flex items-center justify-center flex-shrink-0 mt-1">
+                <i class="fa fa-star text-accent text-xs"></i>
+              </div>
+              <div>
+                <p class="font-bold text-accent">彩蛋提示 🎁</p>
+                <p class="text-light/60 text-sm">点击右上角的"幸运彩蛋"按钮，有惊喜等着你！</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="space-y-6">
+          <div class="bg-light/5 rounded-2xl p-6 card-hover">
+            <h4 class="text-xl font-bold text-primary mb-4">热门投注组合</h4>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="bg-primary/10 rounded-xl p-4 text-center">
+                <p class="text-primary font-bold">胜+大球</p>
+                <p class="text-light/60 text-sm">赔率 4.2</p>
+              </div>
+              <div class="bg-accent/10 rounded-xl p-4 text-center">
+                <p class="text-accent font-bold">半全场</p>
+                <p class="text-light/60 text-sm">赔率 5.8</p>
+              </div>
+              <div class="bg-blue-500/10 rounded-xl p-4 text-center">
+                <p class="text-blue-400 font-bold">比分预测</p>
+                <p class="text-light/60 text-sm">赔率 12.0</p>
+              </div>
+              <div class="bg-purple-500/10 rounded-xl p-4 text-center">
+                <p class="text-purple-400 font-bold">总进球数</p>
+                <p class="text-light/60 text-sm">赔率 2.5</p>
+              </div>
+            </div>
+          </div>
+          <div class="bg-gradient-to-r from-primary/20 to-accent/20 rounded-2xl p-6">
+            <h4 class="text-xl font-bold text-white mb-4 flex items-center">
+              <i class="fa fa-shield text-accent mr-2"></i>风险提示
+            </h4>
+            <p class="text-light/80 text-sm">
+              足彩投注存在风险，请理性投注。本平台提供的数据仅供参考，不构成任何投资建议。请遵守国家法律法规，远离非法赌博。
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 历史记录 -->
+  <section id="history" class="py-16 bg-gradient-to-b from-secondary/90 to-secondary">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h3 class="text-4xl font-bold mb-4">
+          <span class="text-primary">历史</span><span class="text-light">战绩</span>
+        </h3>
+        <p class="text-light/70">近期预测战绩统计</p>
+        <div class="w-24 h-1 bg-accent mx-auto mt-4"></div>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="bg-light/5 rounded-2xl p-6">
+          <h4 class="text-xl font-bold text-primary mb-4">预测准确率</h4>
+          <div class="flex items-center justify-center">
+            <div class="relative">
+              <svg class="w-32 h-32 transform -rotate-90">
+                <circle cx="64" cy="64" r="56" stroke="rgba(255,255,255,0.1)" stroke-width="8" fill="none"/>
+                <circle cx="64" cy="64" r="56" stroke="#10B981" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="63.36"/>
+              </svg>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <span class="text-3xl font-bold text-primary">82%</span>
+              </div>
+            </div>
+          </div>
+          <p class="text-center text-light/60 mt-4">近100场预测</p>
+        </div>
+
+        <div class="bg-light/5 rounded-2xl p-6">
+          <h4 class="text-xl font-bold text-accent mb-4">近期战绩</h4>
+          <div class="flex flex-wrap gap-2">
+            <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold">胜</div>
+            <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold">胜</div>
+            <div class="w-10 h-10 rounded-full bg-gray-500 flex items-center justify-center text-white font-bold">平</div>
+            <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold">胜</div>
+            <div class="w-10 h-10 rounded-full bg-red-500 flex items-center justify-center text-white font-bold">负</div>
+            <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold">胜</div>
+            <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold">胜</div>
+            <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold">胜</div>
+            <div class="w-10 h-10 rounded-full bg-gray-500 flex items-center justify-center text-white font-bold">平</div>
+            <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold">胜</div>
+          </div>
+          <p class="text-center text-light/60 mt-4">近10场：8胜 2平</p>
+        </div>
+
+        <div class="bg-light/5 rounded-2xl p-6">
+          <h4 class="text-xl font-bold text-blue-400 mb-4">用户评级</h4>
+          <div class="flex justify-center gap-1 mb-4">
+            <i class="fa fa-star text-accent text-3xl"></i>
+            <i class="fa fa-star text-accent text-3xl"></i>
+            <i class="fa fa-star text-accent text-3xl"></i>
+            <i class="fa fa-star text-accent text-3xl"></i>
+            <i class="fa fa-star-half-o text-accent text-3xl"></i>
+          </div>
+          <p class="text-center text-light/60">4.8/5.0 (2,847条评价)</p>
+          <div class="mt-4 p-3 bg-primary/10 rounded-lg">
+            <p class="text-primary text-sm text-center">
+              <i class="fa fa-trophy mr-2"></i>连续3个月准确率超80%
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页脚彩蛋区域 -->
+  <section class="py-8 bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10">
+    <div class="container mx-auto px-4">
+      <div class="text-center">
+        <p class="text-light/60 text-sm">
+          <span class="secret-egg hover:opacity-100 cursor-pointer" id="footerEgg">🐵 点击猴子获得惊喜！</span>
+          <span class="ml-4">|</span>
+          <span>关注我们获取更多足彩资讯</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="py-12 bg-secondary border-t border-primary/30">
+    <div class="container mx-auto px-4">
+      <div class="grid md:grid-cols-4 gap-8">
+        <div>
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center">
+              <i class="fa fa-bar-chart text-white text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-light">足彩分析</h3>
+          </div>
+          <p class="text-light/60">专业蒙超联赛数据分析平台，为您提供精准赛事预测</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-primary mb-4">快速链接</h4>
+          <ul class="space-y-2">
+            <li><a href="#overview" class="text-light/60 hover:text-primary transition-colors">数据概览</a></li>
+            <li><a href="#predictions" class="text-light/60 hover:text-primary transition-colors">赛事预测</a></li>
+            <li><a href="#strategy" class="text-light/60 hover:text-primary transition-colors">投注策略</a></li>
+            <li><a href="#history" class="text-light/60 hover:text-primary transition-colors">历史战绩</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold text-primary mb-4">联系我们</h4>
+          <ul class="space-y-2 text-light/60">
+            <li><i class="fa fa-phone mr-2"></i>400-888-8888</li>
+            <li><i class="fa fa-envelope mr-2"></i>support@mengchao.com</li>
+            <li><i class="fa fa-clock-o mr-2"></i>9:00 - 21:00</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold text-primary mb-4">关注我们</h4>
+          <div class="flex gap-4">
+            <a href="#" class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all">
+              <i class="fa fa-weixin"></i>
+            </a>
+            <a href="#" class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all">
+              <i class="fa fa-qq"></i>
+            </a>
+            <a href="#" class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all">
+              <i class="fa fa-weibo"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="text-center pt-8 border-t border-light/10">
+        <p class="text-light/40">© 2025 蒙超足彩分析平台 - 专注蒙古超级联赛数据分析</p>
+        <p class="text-light/30 text-sm mt-2">理性投注，快乐观赛</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 彩蛋提示弹窗 -->
+  <div id="footerModal" class="fixed bottom-8 right-8 bg-secondary border border-primary/30 rounded-xl p-4 shadow-xl z-40 hidden">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-full bg-accent/20 flex items-center justify-center">
+        <span class="text-2xl">🎉</span>
+      </div>
+      <div>
+        <p class="font-bold text-white">恭喜！</p>
+        <p class="text-light/60 text-sm">你发现了隐藏彩蛋！</p>
+      </div>
+      <button id="closeFooterModal" class="text-light/40 hover:text-light">
+        <i class="fa fa-times"></i>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // 彩蛋按钮点击事件
+    const luckyBtn = document.getElementById('luckyBtn');
+    const eggModal = document.getElementById('eggModal');
+    const closeModal = document.getElementById('closeModal');
+    
+    luckyBtn.addEventListener('click', () => {
+      eggModal.classList.remove('hidden');
+    });
+    
+    closeModal.addEventListener('click', () => {
+      eggModal.classList.add('hidden');
+    });
+
+    // 页脚彩蛋点击事件
+    const footerEgg = document.getElementById('footerEgg');
+    const footerModal = document.getElementById('footerModal');
+    const closeFooterModal = document.getElementById('closeFooterModal');
+    
+    footerEgg.addEventListener('click', () => {
+      footerModal.classList.remove('hidden');
+      setTimeout(() => {
+        footerModal.classList.add('hidden');
+      }, 3000);
+    });
+    
+    closeFooterModal.addEventListener('click', () => {
+      footerModal.classList.add('hidden');
+    });
+
+    // 胜率走势图表
+    const winRateCtx = document.getElementById('winRateChart').getContext('2d');
+    new Chart(winRateCtx, {
+      type: 'line',
+      data: {
+        labels: ['第1轮', '第2轮', '第3轮', '第4轮', '第5轮', '第6轮', '第7轮', '第8轮'],
+        datasets: [
+          {
+            label: '主队胜率',
+            data: [65, 68, 70, 62, 75, 80, 78, 82],
+            borderColor: '#10B981',
+            backgroundColor: 'rgba(16, 185, 129, 0.2)',
+            tension: 0.4,
+            fill: true
+          },
+          {
+            label: '大球率',
+            data: [55, 60, 65, 70, 72, 75, 73, 76],
+            borderColor: '#F59E0B',
+            backgroundColor: 'rgba(245, 158, 11, 0.2)',
+            tension: 0.4,
+            fill: true
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: { color: '#F8FAFC' }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { color: 'rgba(255,255,255,0.1)' },
+            ticks: { color: '#F8FAFC' }
+          },
+          x: {
+            grid: { color: 'rgba(255,255,255,0.1)' },
+            ticks: { color: '#F8FAFC' }
+          }
+        }
+      }
+    });
+
+    // 进球分布图表
+    const goalCtx = document.getElementById('goalChart').getContext('2d');
+    new Chart(goalCtx, {
+      type: 'bar',
+      data: {
+        labels: ['0-1球', '2-3球', '4-5球', '6球以上'],
+        datasets: [{
+          label: '场次',
+          data: [12, 38, 30, 20],
+          backgroundColor: ['#10B981', '#34D399', '#6EE7B7', '#F59E0B'],
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { color: 'rgba(255,255,255,0.1)' },
+            ticks: { color: '#F8FAFC' }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { color: '#F8FAFC' }
+          }
+        }
+      }
+    });
+
+    // 移动端菜单
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+
+    if (menuBtn && mobileMenu) {
+      menuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+        const icon = menuBtn.querySelector('i');
+        icon.classList.toggle('fa-bars');
+        icon.classList.toggle('fa-times');
+      });
+
+      mobileNavLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.add('hidden');
+          const icon = menuBtn.querySelector('i');
+          icon.classList.remove('fa-times');
+          icon.classList.add('fa-bars');
+        });
+      });
+    }
+
+    // 平滑滚动
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        window.scrollTo({
+          top: target.offsetTop - 80,
+          behavior: 'smooth'
+        });
+      });
+    });
+  </script>
+</body>
+</html>

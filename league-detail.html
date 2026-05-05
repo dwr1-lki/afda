@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>蒙超联赛 - 蒙古超级联赛官方数据平台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#10B981',
+            secondary: '#1E293B',
+            accent: '#F59E0B',
+            light: '#F8FAFC',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .football-shadow {
+        box-shadow: 0 0 30px rgba(16, 185, 129, 0.4);
+      }
+      .card-hover {
+        @apply hover:-translate-y-1 hover:shadow-2xl transition-all duration-300;
+      }
+      .text-gradient {
+        background: linear-gradient(135deg, #10B981 0%, #F59E0B 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+    }
+  </style>
+</head>
+<body class="bg-secondary text-light">
+  <!-- 顶部导航 -->
+  <header class="fixed w-full top-0 z-50 bg-secondary/95 backdrop-blur-lg border-b border-primary/30">
+    <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+      <a href="index.html" class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+          <i class="fa fa-futbol-o text-white text-xl"></i>
+        </div>
+        <h1 class="text-xl md:text-2xl font-bold">
+          <span class="text-accent">蒙超</span><span class="text-light">联赛</span>
+        </h1>
+      </a>
+      <nav class="hidden md:flex gap-6 text-lg">
+        <a href="#standings" class="text-light hover:text-primary transition-colors">积分榜</a>
+        <a href="#schedule" class="text-light hover:text-primary transition-colors">赛程</a>
+        <a href="#teams" class="text-light hover:text-primary transition-colors">球队</a>
+        <a href="#statistics" class="text-light hover:text-primary transition-colors">统计</a>
+      </nav>
+      <button id="menuBtn" class="md:hidden w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary">
+        <i class="fa fa-bars"></i>
+      </button>
+    </div>
+    <div id="mobileMenu" class="md:hidden hidden bg-secondary/95 backdrop-blur-md border-t border-primary/30">
+      <div class="container mx-auto px-4 py-4 flex flex-col gap-1 text-lg font-medium">
+        <a href="#standings" class="py-3 px-4 hover:bg-primary/20 rounded-lg text-light transition-colors mobile-nav-link">积分榜</a>
+        <a href="#schedule" class="py-3 px-4 hover:bg-primary/20 rounded-lg text-light transition-colors mobile-nav-link">赛程</a>
+        <a href="#teams" class="py-3 px-4 hover:bg-primary/20 rounded-lg text-light transition-colors mobile-nav-link">球队</a>
+        <a href="#statistics" class="py-3 px-4 hover:bg-primary/20 rounded-lg text-light transition-colors mobile-nav-link">统计</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 英雄区 -->
+  <section class="pt-24 pb-12 bg-gradient-to-br from-primary/20 via-secondary to-secondary">
+    <div class="container mx-auto px-4">
+      <div class="grid md:grid-cols-2 gap-8 items-center">
+        <div>
+          <h2 class="text-5xl md:text-6xl font-bold mb-6">
+            <span class="text-gradient">蒙古超级联赛</span>
+          </h2>
+          <p class="text-xl text-light/80 mb-8">
+            蒙古国最高级别足球联赛，汇聚全国顶尖球队，打造亚洲最具激情的足球盛宴
+          </p>
+          <div class="flex flex-wrap gap-4">
+            <div class="flex items-center gap-2 px-4 py-2 bg-primary/20 rounded-full">
+              <i class="fa fa-trophy text-accent"></i>
+              <span>2025赛季</span>
+            </div>
+            <div class="flex items-center gap-2 px-4 py-2 bg-primary/20 rounded-full">
+              <i class="fa fa-users text-accent"></i>
+              <span>10支球队</span>
+            </div>
+            <div class="flex items-center gap-2 px-4 py-2 bg-primary/20 rounded-full">
+              <i class="fa fa-calendar text-accent"></i>
+              <span>18轮赛事</span>
+            </div>
+          </div>
+        </div>
+        <div class="relative">
+          <div class="w-80 h-80 mx-auto relative">
+            <div class="absolute inset-0 bg-primary/30 rounded-full blur-3xl animate-pulse"></div>
+            <img src="https://picsum.photos/id/1068/400/400" alt="蒙超联赛" class="relative w-full h-full object-cover rounded-full border-4 border-primary/50">
+            <div class="absolute -bottom-4 -right-4 w-20 h-20 bg-accent rounded-full flex items-center justify-center text-3xl font-bold shadow-lg">
+              2025
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 积分榜 -->
+  <section id="standings" class="py-16 bg-secondary">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h3 class="text-4xl font-bold mb-4">
+          <i class="fa fa-trophy text-accent mr-3"></i>
+          <span class="text-primary">蒙超</span><span class="text-light">积分榜</span>
+        </h3>
+        <p class="text-light/70">2025赛季常规赛积分榜</p>
+        <div class="w-24 h-1 bg-accent mx-auto mt-4"></div>
+      </div>
+      
+      <div class="max-w-4xl mx-auto">
+        <div class="bg-light/5 rounded-2xl overflow-hidden football-shadow overflow-x-auto">
+          <table class="w-full min-w-[600px]">
+            <thead class="bg-primary/20">
+              <tr>
+                <th class="py-4 px-6 text-left text-primary font-bold">排名</th>
+                <th class="py-4 px-6 text-left text-primary font-bold">球队</th>
+                <th class="py-4 px-6 text-center text-primary font-bold">场次</th>
+                <th class="py-4 px-6 text-center text-primary font-bold">胜</th>
+                <th class="py-4 px-6 text-center text-primary font-bold">平</th>
+                <th class="py-4 px-6 text-center text-primary font-bold">负</th>
+                <th class="py-4 px-6 text-center text-primary font-bold">净胜球</th>
+                <th class="py-4 px-6 text-center text-primary font-bold">积分</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-b border-light/10 hover:bg-primary/10 transition-colors cursor-pointer">
+                <td class="py-4 px-6">
+                  <span class="w-8 h-8 rounded-full bg-accent flex items-center justify-center font-bold text-secondary">1</span>
+                </td>
+                <td class="py-4 px-6 flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-primary/30 flex items-center justify-center">U</div>
+                  <span class="font-bold">乌兰巴托城</span>
+                </td>
+                <td class="py-4 px-6 text-center">12</td>
+                <td class="py-4 px-6 text-center text-primary">8</td>
+                <td class="py-4 px-6 text-center text-accent">4</td>
+                <td class="py-4 px-6 text-center text-red-400">0</td>
+                <td class="py-4 px-6 text-center">+22</td>
+                <td class="py-4 px-6 text-center font-bold text-accent">28</td>
+              </tr>
+              <tr class="border-b border-light/10 hover:bg-primary/10 transition-colors cursor-pointer">
+                <td class="py-4 px-6">
+                  <span class="w-8 h-8 rounded-full bg-gray-400 flex items-center justify-center font-bold text-secondary">2</span>
+                </td>
+                <td class="py-4 px-6 flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-blue-500/30 flex items-center justify-center">S</div>
+                  <span class="font-bold">色楞格</span>
+                </td>
+                <td class="py-4 px-6 text-center">12</td>
+                <td class="py-4 px-6 text-center text-primary">7</td>
+                <td class="py-4 px-6 text-center text-accent">4</td>
+                <td class="py-4 px-6 text-center text-red-400">1</td>
+                <td class="py-4 px-6 text-center">+15</td>
+                <td class="py-4 px-6 text-center font-bold">25</td>
+              </tr>
+              <tr class="border-b border-light/10 hover:bg-primary/10 transition-colors cursor-pointer">
+                <td class="py-4 px-6">
+                  <span class="w-8 h-8 rounded-full bg-amber-600 flex items-center justify-center font-bold text-secondary">3</span>
+                </td>
+                <td class="py-4 px-6 flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-green-500/30 flex items-center justify-center">K</div>
+                  <span class="font-bold">科布多</span>
+                </td>
+                <td class="py-4 px-6 text-center">12</td>
+                <td class="py-4 px-6 text-center text-primary">6</td>
+                <td class="py-4 px-6 text-center text-accent">4</td>
+                <td class="py-4 px-6 text-center text-red-400">2</td>
+                <td class="py-4 px-6 text-center">+10</td>
+                <td class="py-4 px-6 text-center font-bold">22</td>
+              </tr>
+              <tr class="border-b border-light/10 hover:bg-primary/10 transition-colors cursor-pointer">
+                <td class="py-4 px-6">4</td>
+                <td class="py-4 px-6 flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-purple-500/30 flex items-center justify-center">M</div>
+                  <span>中央省</span>
+                </td>
+                <td class="py-4 px-6 text-center">12</td>
+                <td class="py-4 px-6 text-center text-primary">5</td>
+                <td class="py-4 px-6 text-center text-accent">3</td>
+                <td class="py-4 px-6 text-center text-red-400">4</td>
+                <td class="py-4 px-6 text-center">+5</td>
+                <td class="py-4 px-6 text-center font-bold">18</td>
+              </tr>
+              <tr class="border-b border-light/10 hover:bg-primary/10 transition-colors cursor-pointer">
+                <td class="py-4 px-6">5</td>
+                <td class="py-4 px-6 flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-orange-500/30 flex items-center justify-center">U</div>
+                  <span>乌兰巴托勇士</span>
+                </td>
+                <td class="py-4 px-6 text-center">12</td>
+                <td class="py-4 px-6 text-center text-primary">4</td>
+                <td class="py-4 px-6 text-center text-accent">4</td>
+                <td class="py-4 px-6 text-center text-red-400">4</td>
+                <td class="py-4 px-6 text-center">0</td>
+                <td class="py-4 px-6 text-center font-bold">16</td>
+              </tr>
+              <tr class="hover:bg-primary/10 transition-colors cursor-pointer">
+                <td class="py-4 px-6">6</td>
+                <td class="py-4 px-6 flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-pink-500/30 flex items-center justify-center">B</div>
+                  <span>巴彦乌列盖</span>
+                </td>
+                <td class="py-4 px-6 text-center">12</td>
+                <td class="py-4 px-6 text-center text-primary">3</td>
+                <td class="py-4 px-6 text-center text-accent">3</td>
+                <td class="py-4 px-6 text-center text-red-400">6</td>
+                <td class="py-4 px-6 text-center">-8</td>
+                <td class="py-4 px-6 text-center font-bold">12</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 赛程表 -->
+  <section id="schedule" class="py-16 bg-gradient-to-b from-secondary to-secondary/90">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h3 class="text-4xl font-bold mb-4">
+          <i class="fa fa-calendar text-accent mr-3"></i>
+          <span class="text-primary">近期</span><span class="text-light">赛程</span>
+        </h3>
+        <p class="text-light/70">2025赛季剩余赛程安排</p>
+        <div class="w-24 h-1 bg-accent mx-auto mt-4"></div>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="bg-light/5 rounded-xl p-6 card-hover cursor-pointer">
+          <div class="flex justify-between items-center mb-4">
+            <span class="px-3 py-1 bg-accent/20 text-accent rounded-full text-sm">今日</span>
+            <span class="text-light/60">6月14日</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <div class="text-center">
+              <div class="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-2">
+                <span class="text-2xl font-bold text-primary">U</span>
+              </div>
+              <p class="font-bold">乌兰巴托城</p>
+            </div>
+            <div class="text-center px-4">
+              <p class="text-3xl font-bold text-accent">19:00</p>
+              <p class="text-light/60 text-sm">蒙古国家体育场</p>
+            </div>
+            <div class="text-center">
+              <div class="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mx-auto mb-2">
+                <span class="text-2xl font-bold text-red-400">B</span>
+              </div>
+              <p class="font-bold">巴彦乌列盖</p>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-light/10 flex justify-center gap-4">
+            <button class="px-4 py-2 bg-primary/20 hover:bg-primary/30 text-primary rounded-lg transition-colors">
+              <i class="fa fa-play mr-2"></i>直播
+            </button>
+            <button class="px-4 py-2 bg-accent/20 hover:bg-accent/30 text-accent rounded-lg transition-colors">
+              <i class="fa fa-star mr-2"></i>关注
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-light/5 rounded-xl p-6 card-hover cursor-pointer">
+          <div class="flex justify-between items-center mb-4">
+            <span class="px-3 py-1 bg-primary/20 text-primary rounded-full text-sm">明日</span>
+            <span class="text-light/60">6月15日</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <div class="text-center">
+              <div class="w-16 h-16 rounded-full bg-blue-500/20 flex items-center justify-center mx-auto mb-2">
+                <span class="text-2xl font-bold text-blue-400">S</span>
+              </div>
+              <p class="font-bold">色楞格</p>
+            </div>
+            <div class="text-center px-4">
+              <p class="text-3xl font-bold text-accent">15:30</p>
+              <p class="text-light/60 text-sm">色楞格体育场</p>
+            </div>
+            <div class="text-center">
+              <div class="w-16 h-16 rounded-full bg-purple-500/20 flex items-center justify-center mx-auto mb-2">
+                <span class="text-2xl font-bold text-purple-400">M</span>
+              </div>
+              <p class="font-bold">中央省</p>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-light/10 flex justify-center gap-4">
+            <button class="px-4 py-2 bg-primary/20 hover:bg-primary/30 text-primary rounded-lg transition-colors">
+              <i class="fa fa-play mr-2"></i>直播
+            </button>
+            <button class="px-4 py-2 bg-accent/20 hover:bg-accent/30 text-accent rounded-lg transition-colors">
+              <i class="fa fa-star mr-2"></i>关注
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-light/5 rounded-xl p-6 card-hover cursor-pointer">
+          <div class="flex justify-between items-center mb-4">
+            <span class="px-3 py-1 bg-light/20 text-light rounded-full text-sm">6月16日</span>
+            <span class="text-light/60">星期日</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <div class="text-center">
+              <div class="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-2">
+                <span class="text-2xl font-bold text-green-400">K</span>
+              </div>
+              <p class="font-bold">科布多</p>
+            </div>
+            <div class="text-center px-4">
+              <p class="text-3xl font-bold text-accent">18:00</p>
+              <p class="text-light/60 text-sm">科布多体育场</p>
+            </div>
+            <div class="text-center">
+              <div class="w-16 h-16 rounded-full bg-orange-500/20 flex items-center justify-center mx-auto mb-2">
+                <span class="text-2xl font-bold text-orange-400">U</span>
+              </div>
+              <p class="font-bold">乌兰巴托勇士</p>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-light/10 flex justify-center gap-4">
+            <button class="px-4 py-2 bg-primary/20 hover:bg-primary/30 text-primary rounded-lg transition-colors">
+              <i class="fa fa-play mr-2"></i>直播
+            </button>
+            <button class="px-4 py-2 bg-accent/20 hover:bg-accent/30 text-accent rounded-lg transition-colors">
+              <i class="fa fa-star mr-2"></i>关注
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mt-8">
+        <button class="px-8 py-3 bg-primary hover:bg-primary/80 text-white font-bold rounded-full text-lg transition-all">
+          查看完整赛程表
+          <i class="fa fa-arrow-right ml-2"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 球队展示 -->
+  <section id="teams" class="py-16 bg-secondary">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h3 class="text-4xl font-bold mb-4">
+          <i class="fa fa-users text-accent mr-3"></i>
+          <span class="text-primary">参赛</span><span class="text-light">球队</span>
+        </h3>
+        <p class="text-light/70">2025赛季10支参赛球队一览</p>
+        <div class="w-24 h-1 bg-accent mx-auto mt-4"></div>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+        <div class="bg-light/5 rounded-xl p-6 text-center card-hover cursor-pointer">
+          <div class="w-20 h-20 rounded-full bg-primary/30 flex items-center justify-center mx-auto mb-4">
+            <span class="text-3xl font-bold text-primary">U</span>
+          </div>
+          <h4 class="font-bold text-lg mb-1">乌兰巴托城</h4>
+          <p class="text-light/60 text-sm">乌兰巴托</p>
+          <div class="mt-3 flex justify-center gap-2">
+            <span class="px-2 py-1 bg-accent/20 text-accent rounded text-xs">冠军热门</span>
+          </div>
+        </div>
+        <div class="bg-light/5 rounded-xl p-6 text-center card-hover cursor-pointer">
+          <div class="w-20 h-20 rounded-full bg-blue-500/30 flex items-center justify-center mx-auto mb-4">
+            <span class="text-3xl font-bold text-blue-400">S</span>
+          </div>
+          <h4 class="font-bold text-lg mb-1">色楞格</h4>
+          <p class="text-light/60 text-sm">色楞格省</p>
+          <div class="mt-3 flex justify-center gap-2">
+            <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs">老牌劲旅</span>
+          </div>
+        </div>
+        <div class="bg-light/5 rounded-xl p-6 text-center card-hover cursor-pointer">
+          <div class="w-20 h-20 rounded-full bg-green-500/30 flex items-center justify-center mx-auto mb-4">
+            <span class="text-3xl font-bold text-green-400">K</span>
+          </div>
+          <h4 class="font-bold text-lg mb-1">科布多</h4>
+          <p class="text-light/60 text-sm">科布多省</p>
+        </div>
+        <div class="bg-light/5 rounded-xl p-6 text-center card-hover cursor-pointer">
+          <div class="w-20 h-20 rounded-full bg-purple-500/30 flex items-center justify-center mx-auto mb-4">
+            <span class="text-3xl font-bold text-purple-400">M</span>
+          </div>
+          <h4 class="font-bold text-lg mb-1">中央省</h4>
+          <p class="text-light/60 text-sm">中央省</p>
+        </div>
+        <div class="bg-light/5 rounded-xl p-6 text-center card-hover cursor-pointer">
+          <div class="w-20 h-20 rounded-full bg-orange-500/30 flex items-center justify-center mx-auto mb-4">
+            <span class="text-3xl font-bold text-orange-400">U</span>
+          </div>
+          <h4 class="font-bold text-lg mb-1">乌兰巴托勇士</h4>
+          <p class="text-light/60 text-sm">乌兰巴托</p>
+        </div>
+      </div>
+
+      <div class="text-center mt-8">
+        <button class="px-8 py-3 bg-accent hover:bg-accent/80 text-secondary font-bold rounded-full text-lg transition-all">
+          查看所有球队详情
+          <i class="fa fa-arrow-right ml-2"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 赛事统计 -->
+  <section id="statistics" class="py-16 bg-gradient-to-b from-secondary/90 to-secondary">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h3 class="text-4xl font-bold mb-4">
+          <i class="fa fa-bar-chart text-accent mr-3"></i>
+          <span class="text-primary">赛事</span><span class="text-light">统计</span>
+        </h3>
+        <p class="text-light/70">2025赛季全面数据分析</p>
+        <div class="w-24 h-1 bg-accent mx-auto mt-4"></div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-8">
+        <div class="bg-light/5 rounded-2xl p-6 football-shadow">
+          <h4 class="text-xl font-bold text-primary mb-6">胜负比例分布</h4>
+          <div class="h-64">
+            <canvas id="resultChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-light/5 rounded-2xl p-6 football-shadow">
+          <h4 class="text-xl font-bold text-primary mb-6">进球数统计</h4>
+          <div class="h-64">
+            <canvas id="goalChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-8">
+        <div class="bg-light/5 rounded-xl p-6 text-center">
+          <div class="text-4xl font-bold text-primary mb-2">3.2</div>
+          <p class="text-light/70">场均进球</p>
+        </div>
+        <div class="bg-light/5 rounded-xl p-6 text-center">
+          <div class="text-4xl font-bold text-accent mb-2">65%</div>
+          <p class="text-light/70">主队胜率</p>
+        </div>
+        <div class="bg-light/5 rounded-xl p-6 text-center">
+          <div class="text-4xl font-bold text-blue-400 mb-2">70%</div>
+          <p class="text-light/70">大球概率</p>
+        </div>
+        <div class="bg-light/5 rounded-xl p-6 text-center">
+          <div class="text-4xl font-bold text-purple-400 mb-2">89%</div>
+          <p class="text-light/70">场均控球率</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="py-12 bg-secondary border-t border-primary/30">
+    <div class="container mx-auto px-4">
+      <div class="grid md:grid-cols-3 gap-8 mb-8">
+        <div>
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center">
+              <i class="fa fa-futbol-o text-white text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-light">蒙超联赛</h3>
+          </div>
+          <p class="text-light/60">蒙古超级联赛官方数据平台，提供最新赛事资讯、积分榜、赛程安排等服务。</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-primary mb-4">快速链接</h4>
+          <ul class="space-y-2">
+            <li><a href="#standings" class="text-light/60 hover:text-primary transition-colors">积分榜</a></li>
+            <li><a href="#schedule" class="text-light/60 hover:text-primary transition-colors">赛程表</a></li>
+            <li><a href="#teams" class="text-light/60 hover:text-primary transition-colors">球队一览</a></li>
+            <li><a href="#statistics" class="text-light/60 hover:text-primary transition-colors">赛事统计</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold text-primary mb-4">关注我们</h4>
+          <div class="flex gap-4">
+            <a href="#" class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all">
+              <i class="fa fa-weixin"></i>
+            </a>
+            <a href="#" class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all">
+              <i class="fa fa-qq"></i>
+            </a>
+            <a href="#" class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all">
+              <i class="fa fa-weibo"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="text-center pt-8 border-t border-light/10">
+        <p class="text-light/40">© 2025 蒙超联赛官方数据平台 - 专注蒙古超级联赛</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // 胜负比例图表
+    const resultCtx = document.getElementById('resultChart').getContext('2d');
+    new Chart(resultCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['主队胜', '平局', '客队胜'],
+        datasets: [{
+          data: [65, 18, 17],
+          backgroundColor: ['#10B981', '#F59E0B', '#EF4444'],
+          borderWidth: 0,
+          hoverOffset: 10
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { color: '#F8FAFC', padding: 20 }
+          }
+        }
+      }
+    });
+
+    // 进球数统计图表
+    const goalCtx = document.getElementById('goalChart').getContext('2d');
+    new Chart(goalCtx, {
+      type: 'bar',
+      data: {
+        labels: ['0-1球', '2-3球', '4-5球', '6球以上'],
+        datasets: [{
+          label: '场次',
+          data: [15, 35, 28, 12],
+          backgroundColor: ['#10B981', '#34D399', '#6EE7B7', '#A7F3D0'],
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { color: 'rgba(255,255,255,0.1)' },
+            ticks: { color: '#F8FAFC' }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { color: '#F8FAFC' }
+          }
+        }
+      }
+    });
+
+    // 移动端菜单
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+    
+    if (menuBtn && mobileMenu) {
+      menuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+        const icon = menuBtn.querySelector('i');
+        icon.classList.toggle('fa-bars');
+        icon.classList.toggle('fa-times');
+      });
+
+      mobileNavLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.add('hidden');
+          const icon = menuBtn.querySelector('i');
+          icon.classList.remove('fa-times');
+          icon.classList.add('fa-bars');
+        });
+      });
+    }
+
+    // 平滑滚动
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        window.scrollTo({
+          top: target.offsetTop - 80,
+          behavior: 'smooth'
+        });
+      });
+    });
+  </script>
+</body>
+</html>

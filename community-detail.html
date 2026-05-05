@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>蒙超足球社群 - 加入我们的大家庭</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#10B981',
+            secondary: '#1E293B',
+            accent: '#F59E0B',
+            light: '#F8FAFC',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .card-hover {
+        @apply hover:-translate-y-2 hover:shadow-2xl transition-all duration-300;
+      }
+      .text-gradient {
+        background: linear-gradient(135deg, #10B981 0%, #F59E0B 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+    }
+  </style>
+</head>
+<body class="bg-secondary text-light">
+  <!-- 顶部导航 -->
+  <header class="fixed w-full top-0 z-50 bg-secondary/95 backdrop-blur-lg border-b border-primary/30">
+    <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+      <a href="index.html" class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+          <i class="fa fa-users text-white text-xl"></i>
+        </div>
+        <h1 class="text-xl md:text-2xl font-bold">
+          <span class="text-accent">蒙超</span><span class="text-light">社群</span>
+        </h1>
+      </a>
+      <nav class="hidden md:flex gap-6 text-lg">
+        <a href="#benefits" class="text-light hover:text-primary transition-colors">社群福利</a>
+        <a href="#join" class="text-light hover:text-primary transition-colors">加入方式</a>
+        <a href="#activities" class="text-light hover:text-primary transition-colors">社群活动</a>
+        <a href="#faq" class="text-light hover:text-primary transition-colors">常见问题</a>
+      </nav>
+      <button id="menuBtn" class="md:hidden w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary">
+        <i class="fa fa-bars"></i>
+      </button>
+    </div>
+    <div id="mobileMenu" class="md:hidden hidden bg-secondary/95 backdrop-blur-md border-t border-primary/30">
+      <div class="container mx-auto px-4 py-4 flex flex-col gap-1 text-lg font-medium">
+        <a href="#benefits" class="py-3 px-4 hover:bg-primary/20 rounded-lg text-light transition-colors mobile-nav-link">社群福利</a>
+        <a href="#join" class="py-3 px-4 hover:bg-primary/20 rounded-lg text-light transition-colors mobile-nav-link">加入方式</a>
+        <a href="#activities" class="py-3 px-4 hover:bg-primary/20 rounded-lg text-light transition-colors mobile-nav-link">社群活动</a>
+        <a href="#faq" class="py-3 px-4 hover:bg-primary/20 rounded-lg text-light transition-colors mobile-nav-link">常见问题</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 微信二维码弹窗 -->
+  <div id="wechatModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden">
+    <div class="bg-secondary rounded-2xl p-6 max-w-sm mx-4 text-center">
+      <button id="closeWechatModal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-light/10 flex items-center justify-center text-light hover:bg-light/20 transition-all">
+        <i class="fa fa-times"></i>
+      </button>
+      <h3 class="text-xl font-bold text-white mb-4">扫码添加微信</h3>
+      <p class="text-light/60 mb-4">添加客服微信，获取专属福利</p>
+      <div class="w-48 h-48 mx-auto bg-white rounded-xl p-4 mb-4">
+        <img src="https://picsum.photos/id/237/200/200" alt="微信二维码" class="w-full h-full object-cover rounded-lg">
+      </div>
+      <div class="flex items-center justify-center gap-2 mb-4">
+        <div class="w-3 h-3 rounded-full bg-green-500 animate-pulse"></div>
+        <span class="text-green-400">客服在线中</span>
+      </div>
+      <p class="text-light/50 text-sm">微信号：MengChao_Football</p>
+    </div>
+  </div>
+
+  <!-- 英雄区 -->
+  <section class="pt-24 pb-12 bg-gradient-to-br from-primary/30 via-secondary to-secondary">
+    <div class="container mx-auto px-4">
+      <div class="text-center">
+        <h2 class="text-5xl md:text-6xl font-bold mb-6">
+          <span class="text-gradient">加入蒙超足球社群</span>
+        </h2>
+        <p class="text-xl text-light/80 mb-8 max-w-2xl mx-auto">
+          与数万足球爱好者一起，获取最新赛事资讯、独家装备优惠、专业足彩分析
+        </p>
+        <div class="flex flex-wrap justify-center gap-8 mb-8">
+          <div class="text-center">
+            <div class="text-4xl font-bold text-primary">50,000+</div>
+            <div class="text-light/60">社群成员</div>
+          </div>
+          <div class="text-center">
+            <div class="text-4xl font-bold text-accent">100+</div>
+            <div class="text-light/60">活跃群聊</div>
+          </div>
+          <div class="text-center">
+            <div class="text-4xl font-bold text-blue-400">98%</div>
+            <div class="text-light/60">成员满意度</div>
+          </div>
+        </div>
+        <button id="joinBtn" class="px-8 py-4 bg-primary hover:bg-primary/80 text-white font-bold rounded-full text-lg transition-all">
+          <i class="fa fa-users mr-2"></i>立即加入
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 社群福利 -->
+  <section id="benefits" class="py-16 bg-secondary">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h3 class="text-4xl font-bold mb-4">
+          <span class="text-primary">社群</span><span class="text-light">福利</span>
+        </h3>
+        <p class="text-light/70">加入社群，享受专属权益</p>
+        <div class="w-24 h-1 bg-accent mx-auto mt-4"></div>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-light/5 rounded-2xl p-6 text-center card-hover">
+          <div class="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-4">
+            <i class="fa fa-newspaper-o text-3xl text-primary"></i>
+          </div>
+          <h4 class="text-xl font-bold text-white mb-2">独家资讯</h4>
+          <p class="text-light/60">第一时间获取蒙超赛事资讯、转会消息</p>
+        </div>
+        <div class="bg-light/5 rounded-2xl p-6 text-center card-hover">
+          <div class="w-16 h-16 rounded-full bg-accent/20 flex items-center justify-center mx-auto mb-4">
+            <i class="fa fa-tag text-3xl text-accent"></i>
+          </div>
+          <h4 class="text-xl font-bold text-white mb-2">专属优惠</h4>
+          <p class="text-light/60">足球装备独家折扣、限时特价活动</p>
+        </div>
+        <div class="bg-light/5 rounded-2xl p-6 text-center card-hover">
+          <div class="w-16 h-16 rounded-full bg-blue-500/20 flex items-center justify-center mx-auto mb-4">
+            <i class="fa fa-bar-chart text-3xl text-blue-400"></i>
+          </div>
+          <h4 class="text-xl font-bold text-white mb-2">足彩分析</h4>
+          <p class="text-light/60">专业分析师每日推送赛事预测报告</p>
+        </div>
+        <div class="bg-light/5 rounded-2xl p-6 text-center card-hover">
+          <div class="w-16 h-16 rounded-full bg-purple-500/20 flex items-center justify-center mx-auto mb-4">
+            <i class="fa fa-gift text-3xl text-purple-400"></i>
+          </div>
+          <h4 class="text-xl font-bold text-white mb-2">抽奖福利</h4>
+          <p class="text-light/60">定期举办抽奖活动，赢取足球周边</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 加入方式 -->
+  <section id="join" class="py-16 bg-gradient-to-b from-secondary to-secondary/90">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h3 class="text-4xl font-bold mb-4">
+          <span class="text-primary">加入</span><span class="text-light">方式</span>
+        </h3>
+        <p class="text-light/70">多种方式加入蒙超足球社群</p>
+        <div class="w-24 h-1 bg-accent mx-auto mt-4"></div>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-light/5 rounded-2xl p-6 text-center card-hover cursor-pointer" id="wechatCard">
+          <div class="w-20 h-20 rounded-full bg-green-500 flex items-center justify-center mx-auto mb-4">
+            <i class="fa fa-weixin text-white text-4xl"></i>
+          </div>
+          <h4 class="text-xl font-bold text-white mb-2">微信</h4>
+          <p class="text-light/60 text-sm">添加客服微信，拉你入群</p>
+          <button class="mt-4 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-all">
+            <i class="fa fa-qrcode mr-2"></i>扫码加入
+          </button>
+        </div>
+
+        <div class="bg-light/5 rounded-2xl p-6 text-center card-hover">
+          <div class="w-20 h-20 rounded-full bg-blue-500 flex items-center justify-center mx-auto mb-4">
+            <i class="fa fa-qq text-white text-4xl"></i>
+          </div>
+          <h4 class="text-xl font-bold text-white mb-2">QQ</h4>
+          <p class="text-light/60 text-sm">加入官方QQ群</p>
+          <button class="mt-4 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-all">
+            <i class="fa fa-qrcode mr-2"></i>扫码加入
+          </button>
+        </div>
+
+        <div class="bg-light/5 rounded-2xl p-6 text-center card-hover">
+          <div class="w-20 h-20 rounded-full bg-red-500 flex items-center justify-center mx-auto mb-4">
+            <i class="fa fa-weibo text-white text-4xl"></i>
+          </div>
+          <h4 class="text-xl font-bold text-white mb-2">微博</h4>
+          <p class="text-light/60 text-sm">关注官方微博</p>
+          <button class="mt-4 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-all">
+            <i class="fa fa-external-link mr-2"></i>前往关注
+          </button>
+        </div>
+
+        <div class="bg-light/5 rounded-2xl p-6 text-center card-hover">
+          <div class="w-20 h-20 rounded-full bg-red-600 flex items-center justify-center mx-auto mb-4">
+            <i class="fa fa-youtube-play text-white text-4xl"></i>
+          </div>
+          <h4 class="text-xl font-bold text-white mb-2">YouTube</h4>
+          <p class="text-light/60 text-sm">订阅官方频道</p>
+          <button class="mt-4 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-all">
+            <i class="fa fa-external-link mr-2"></i>前往订阅
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 社群活动 -->
+  <section id="activities" class="py-16 bg-secondary">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h3 class="text-4xl font-bold mb-4">
+          <span class="text-primary">社群</span><span class="text-light">活动</span>
+        </h3>
+        <p class="text-light/70">丰富多彩的社群活动</p>
+        <div class="w-24 h-1 bg-accent mx-auto mt-4"></div>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="bg-light/5 rounded-2xl overflow-hidden card-hover">
+          <img src="https://picsum.photos/id/1068/400/200" alt="线上观赛活动" class="w-full h-32 object-cover">
+          <div class="p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="px-2 py-1 bg-primary/20 text-primary rounded text-xs">进行中</span>
+              <span class="text-light/60 text-sm">每周六</span>
+            </div>
+            <h4 class="text-xl font-bold text-white mb-2">线上观赛派对</h4>
+            <p class="text-light/60 text-sm">每周六晚线上同步观赛，与球友实时互动</p>
+          </div>
+        </div>
+        <div class="bg-light/5 rounded-2xl overflow-hidden card-hover">
+          <img src="https://picsum.photos/id/237/400/200" alt="线下聚会" class="w-full h-32 object-cover">
+          <div class="p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="px-2 py-1 bg-accent/20 text-accent rounded text-xs">即将开始</span>
+              <span class="text-light/60 text-sm">6月20日</span>
+            </div>
+            <h4 class="text-xl font-bold text-white mb-2">线下球迷聚会</h4>
+            <p class="text-light/60 text-sm">每月举办线下聚会，结识志同道合的球友</p>
+          </div>
+        </div>
+        <div class="bg-light/5 rounded-2xl overflow-hidden card-hover">
+          <img src="https://picsum.photos/id/1/400/200" alt="足球知识问答" class="w-full h-32 object-cover">
+          <div class="p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs">每周</span>
+              <span class="text-light/60 text-sm">周三晚</span>
+            </div>
+            <h4 class="text-xl font-bold text-white mb-2">足球知识问答</h4>
+            <p class="text-light/60 text-sm">参与问答赢取积分，兑换足球周边礼品</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 常见问题 -->
+  <section id="faq" class="py-16 bg-gradient-to-b from-secondary/90 to-secondary">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h3 class="text-4xl font-bold mb-4">
+          <span class="text-primary">常见</span><span class="text-light">问题</span>
+        </h3>
+        <p class="text-light/70">解答您的疑惑</p>
+        <div class="w-24 h-1 bg-accent mx-auto mt-4"></div>
+      </div>
+
+      <div class="max-w-3xl mx-auto space-y-4">
+        <div class="bg-light/5 rounded-xl overflow-hidden">
+          <button class="w-full px-6 py-4 flex justify-between items-center text-left">
+            <span class="font-bold text-white">如何加入微信群？</span>
+            <i class="fa fa-chevron-down text-primary transition-transform"></i>
+          </button>
+          <div class="px-6 pb-4 text-light/70">
+            点击页面上的微信图标或"扫码加入"按钮，扫描二维码添加客服微信，客服会将您拉入相应的社群。
+          </div>
+        </div>
+        <div class="bg-light/5 rounded-xl overflow-hidden">
+          <button class="w-full px-6 py-4 flex justify-between items-center text-left">
+            <span class="font-bold text-white">社群有什么规则？</span>
+            <i class="fa fa-chevron-down text-primary transition-transform"></i>
+          </button>
+          <div class="px-6 pb-4 text-light/70">
+            请文明发言，禁止发布广告和违规内容，尊重其他成员。管理员会定期清理违规账号。
+          </div>
+        </div>
+        <div class="bg-light/5 rounded-xl overflow-hidden">
+          <button class="w-full px-6 py-4 flex justify-between items-center text-left">
+            <span class="font-bold text-white">可以邀请朋友加入吗？</span>
+            <i class="fa fa-chevron-down text-primary transition-transform"></i>
+          </button>
+          <div class="px-6 pb-4 text-light/70">
+            当然可以！我们欢迎更多足球爱好者加入。邀请好友加入还可以获得积分奖励。
+          </div>
+        </div>
+        <div class="bg-light/5 rounded-xl overflow-hidden">
+          <button class="w-full px-6 py-4 flex justify-between items-center text-left">
+            <span class="font-bold text-white">遇到问题如何联系管理员？</span>
+            <i class="fa fa-chevron-down text-primary transition-transform"></i>
+          </button>
+          <div class="px-6 pb-4 text-light/70">
+            可以在群内@管理员，或者直接添加客服微信进行咨询。工作时间：9:00 - 21:00。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 底部CTA -->
+  <section class="py-16 bg-gradient-to-r from-primary/20 to-accent/20">
+    <div class="container mx-auto px-4 text-center">
+      <h3 class="text-3xl font-bold text-white mb-4">准备好加入我们了吗？</h3>
+      <p class="text-light/80 mb-8">加入蒙超足球社群，开启你的足球之旅</p>
+      <div class="flex flex-wrap justify-center gap-4">
+        <button id="ctaWechatBtn" class="px-8 py-4 bg-green-500 hover:bg-green-600 text-white font-bold rounded-full text-lg transition-all">
+          <i class="fa fa-weixin mr-2"></i>微信加入
+        </button>
+        <button class="px-8 py-4 bg-primary hover:bg-primary/80 text-white font-bold rounded-full text-lg transition-all">
+          <i class="fa fa-qq mr-2"></i>QQ加入
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="py-12 bg-secondary border-t border-primary/30">
+    <div class="container mx-auto px-4">
+      <div class="grid md:grid-cols-4 gap-8">
+        <div>
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center">
+              <i class="fa fa-users text-white text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-light">蒙超社群</h3>
+          </div>
+          <p class="text-light/60">与数万足球爱好者一起，共享足球快乐</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-primary mb-4">快速链接</h4>
+          <ul class="space-y-2">
+            <li><a href="#benefits" class="text-light/60 hover:text-primary transition-colors">社群福利</a></li>
+            <li><a href="#join" class="text-light/60 hover:text-primary transition-colors">加入方式</a></li>
+            <li><a href="#activities" class="text-light/60 hover:text-primary transition-colors">社群活动</a></li>
+            <li><a href="#faq" class="text-light/60 hover:text-primary transition-colors">常见问题</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold text-primary mb-4">联系我们</h4>
+          <ul class="space-y-2 text-light/60">
+            <li><i class="fa fa-phone mr-2"></i>400-888-8888</li>
+            <li><i class="fa fa-envelope mr-2"></i>support@mengchao.com</li>
+            <li><i class="fa fa-clock-o mr-2"></i>9:00 - 21:00</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold text-primary mb-4">关注我们</h4>
+          <div class="flex gap-4">
+            <button id="footerWechatBtn" class="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center text-white hover:bg-green-600 transition-all">
+              <i class="fa fa-weixin"></i>
+            </button>
+            <a href="#" class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white hover:bg-blue-600 transition-all">
+              <i class="fa fa-qq"></i>
+            </a>
+            <a href="#" class="w-10 h-10 rounded-full bg-red-500 flex items-center justify-center text-white hover:bg-red-600 transition-all">
+              <i class="fa fa-weibo"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="text-center pt-8 border-t border-light/10">
+        <p class="text-light/40">© 2025 蒙超足球社群 - 与您共享足球快乐</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // 移动端菜单
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+    
+    if (menuBtn && mobileMenu) {
+      menuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+        const icon = menuBtn.querySelector('i');
+        icon.classList.toggle('fa-bars');
+        icon.classList.toggle('fa-times');
+      });
+
+      mobileNavLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.add('hidden');
+          const icon = menuBtn.querySelector('i');
+          icon.classList.remove('fa-times');
+          icon.classList.add('fa-bars');
+        });
+      });
+    }
+
+    // 微信二维码弹窗功能
+    const wechatModal = document.getElementById('wechatModal');
+    const closeWechatModal = document.getElementById('closeWechatModal');
+    const wechatCard = document.getElementById('wechatCard');
+    const ctaWechatBtn = document.getElementById('ctaWechatBtn');
+    const footerWechatBtn = document.getElementById('footerWechatBtn');
+    const joinBtn = document.getElementById('joinBtn');
+
+    // 打开弹窗的函数
+    function openWechatModal() {
+      wechatModal.classList.remove('hidden');
+    }
+
+    // 关闭弹窗
+    closeWechatModal.addEventListener('click', () => {
+      wechatModal.classList.add('hidden');
+    });
+
+    // 点击微信卡片打开弹窗
+    wechatCard.addEventListener('click', openWechatModal);
+
+    // 点击CTA按钮打开弹窗
+    ctaWechatBtn.addEventListener('click', openWechatModal);
+
+    // 点击页脚微信图标打开弹窗
+    footerWechatBtn.addEventListener('click', openWechatModal);
+
+    // 点击加入按钮打开弹窗
+    joinBtn.addEventListener('click', openWechatModal);
+
+    // 点击弹窗外部关闭弹窗
+    wechatModal.addEventListener('click', (e) => {
+      if (e.target === wechatModal) {
+        wechatModal.classList.add('hidden');
+      }
+    });
+
+    // FAQ折叠展开功能
+    document.querySelectorAll('#faq button').forEach(button => {
+      button.addEventListener('click', () => {
+        const content = button.nextElementSibling;
+        const icon = button.querySelector('i');
+        
+        if (content.style.display === 'none' || !content.style.display) {
+          content.style.display = 'block';
+          icon.style.transform = 'rotate(180deg)';
+        } else {
+          content.style.display = 'none';
+          icon.style.transform = 'rotate(0deg)';
+        }
+      });
+    });
+
+    // 平滑滚动
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        window.scrollTo({
+          top: target.offsetTop - 80,
+          behavior: 'smooth'
+        });
+      });
+    });
+  </script>
+</body>
+</html>
